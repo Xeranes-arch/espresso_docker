@@ -66,25 +66,25 @@ def writevtk(path, system, types=None, mag=False, dir=False, easy_axes=False, ha
     if mag:
         out.append("\nVECTORS mag float")
         for part in system.part.all():
-            dir = part.dip
-            norm = (dir[0]**2 + dir[1]**2 + dir[2]**2)**0.5
+            dip = part.dip
+            norm = (dip[0]**2 + dip[1]**2 + dip[2]**2)**0.5
             if norm > 0:  # Avoid division by zero
-                dir_normalized = [x / norm for x in dir]
+                dip_normalized = [x / norm for x in dip]
             else:
-                dir_normalized = [0, 0, 0]  # Keep zero vector as is
-            v_str = " ".join(map(str, dir_normalized))
+                dip_normalized = [0, 0, 0]  # Keep zero vector as is
+            v_str = " ".join(map(str, dip_normalized))
             out.append(f"\n{v_str}")
 
     if dir:
         out.append("\nVECTORS dir float")
         for part in system.part.all():
-            dir = part.director
-            norm = (dir[0]**2 + dir[1]**2 + dir[2]**2)**0.5
+            dirr = part.director
+            norm = (dirr[0]**2 + dirr[1]**2 + dirr[2]**2)**0.5
             if norm > 0:  # Avoid division by zero
-                dir_normalized = [x / norm for x in dir]
+                dirr_normalized = [x / norm for x in dirr]
             else:
-                dir_normalized = [0, 0, 0]  # Keep zero vector as is
-            v_str = " ".join(map(str, dir_normalized))
+                dirr_normalized = [0, 0, 0]  # Keep zero vector as is
+            v_str = " ".join(map(str, dirr_normalized))
             out.append(f"\n{v_str}")
 
     if easy_axes:
@@ -216,29 +216,6 @@ def bisect_numba(l_limit, u_limit, axes, position, tol=1e-6, max_iter=50):
     return midpoint
 
 
-# @njit
-# def get_limits_numba(function, axes, position):
-#     """
-#     Slides a bracket down the function and checks if the sign changes.
-#     So whether there's a root inside.
-#     """
-
-#     u_limit = 50  # this was 100 before
-#     l_limit = u_limit - 0.3  # this was 0.03 before
-#     i = 0
-
-#     # Slide down x-vals until root found
-#     # print(midpoint)
-#     while np.sign(function(u_limit, axes, position)) == np.sign(
-#         function(l_limit, axes, position)
-#     ):
-#         l_limit -= 0.1  # this was 0.01 before
-#         u_limit -= 0.1  # this was 0.01 before
-#         i += 1
-#         if i > 1e4:
-#             break
-#     return l_limit, u_limit
-
 @njit
 def get_limits_numba(axes, position):
     f0 = ellipsoid_potential_numba(0.0, axes, position)
@@ -281,8 +258,6 @@ def get_surface_position_numba(t, axes, position):
     y_s = position[1] / ((t / axes[1] ** 2.0) + 1)
     z_s = position[2] / ((t / axes[2] ** 2.0) + 1)
     return np.array([x_s, y_s, z_s])
-
-# switch commented lines for non numba
 
 
 @njit(parallel=True)

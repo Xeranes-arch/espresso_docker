@@ -1,6 +1,6 @@
 import subprocess
 
-nrs = [10]
+nrs = [10, 2, 4, 6, 1]
 ratios = []
 for i, val in enumerate(nrs):
     ratios.append((val, 1))

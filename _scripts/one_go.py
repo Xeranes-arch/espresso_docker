@@ -18,6 +18,7 @@
 from functions import *
 import os
 from pathlib import Path
+import sys
 
 import time
 import numba
@@ -53,8 +54,9 @@ def print(*args, debug_override=False, **kwargs):
 
 
 # Writes vtk animation frames, doesn't hamper performance much at all
-save_visualization = True
-# save_visualization = False
+# save_visualization = True0
+
+save_visualization = False
 
 ##################
 
@@ -62,16 +64,16 @@ save_visualization = True
 # Only Spheroids a != b = c
 
 # for running from outside with args if you want several geometries cued up with cue_AXES.py
-# a = float(sys.argv[1])
-# b = float(sys.argv[2])
-# n_particles = float(sys.argv[3])
+a = float(sys.argv[1])
+b = float(sys.argv[2])
+n_particles = float(sys.argv[3])
 
 # Manual aspect ratio
-a = 1
-b = 1
+# a = 1
+# b = 1
 
 # n_particles = 512
-n_particles = 64
+# n_particles = 64
 
 # endregion
 #############################################################################################################################
@@ -197,6 +199,9 @@ axes = axes - 0.5
 # copy of original so we can calculate new value of axes later
 OG_AXES = list(axes)
 
+current_factor = (
+    upper_bound_factor + 1) / 2
+axes = np.array([i * current_factor for i in OG_AXES])
 # endregion
 #############################################################################################################################
 # region: System setup
@@ -209,7 +214,7 @@ system.periodicity = [True, True, True]
 # the LJ potential between surface beads
 system.non_bonded_inter[0, 0].lennard_jones.set_params(  # sigma at 1.0 has overlaps forever, too high and density is suboptimal.
     # nr is possibly worth messing with
-    epsilon=1, sigma=1.1, cutoff=2.5, shift="auto")
+    epsilon=1, sigma=1.0, cutoff=2.5, shift="auto")
 
 # Going to even lower temp regime 0.00001 might make sense, but this seems to function well
 system.thermostat.set_langevin(kT=kT, gamma=gamma, seed=42)
@@ -219,7 +224,7 @@ print("# Creating raspberry", axes, debug_override=True)
 
 print("Particle_NR: ", n_particles)
 # Generate list of positions
-spacing = 1
+spacing = 1.1
 while True:
     arr_of_points = hex_ellipsoid_points(
         axes[0], axes[1], axes[2], spacing=spacing)
@@ -230,7 +235,7 @@ print("INITIAL SPACING:", spacing)
 
 # Place particles
 for i, pos in enumerate(arr_of_points):
-    if i > n_particles:
+    if i == n_particles:
         break
     system.part.add(pos=pos)
 
@@ -252,22 +257,20 @@ nth_step_recorded = 25  # record every n-th simulation step
 
 k = 0  # iteration variable
 check_nth = 100  # nr of iterations before checking progress
-thermal_kick = 1  # 0 means off, if set to 1 counts up to x and resets itself
+kick()
 checkpoint_shake = False  # flag for one time thermal kick at 0.99 score reached
 
 high_score_smallest = 0
+highscore_mean = 0
 smallest_list = []  # list for plotting progress afterwards
 highest_unsuccessful_factor = [1.0]
 smallest_success_factor = [upper_bound_factor]
-
-current_factor = (
-    smallest_success_factor[-1] + highest_unsuccessful_factor[-1]) / 2
 factor_escape_margin = (upper_bound_factor - 1) / 100
-axes = np.array([i * current_factor for i in OG_AXES])
+
 
 # goes up when no new high scores, determines when configuration can't be found
 no_improvement_counter = 0
-no_impr_lim = 15
+no_impr_lim = 35
 og_reset_surf = 1
 surface_reset_nth = og_reset_surf
 
@@ -350,29 +353,31 @@ while True:
 
         # region: ############### Pushing section ###############
         # Distance to shell
-        new_dist_curr = round(np.linalg.norm(
-            system.part.by_id(pushing_particle_id).pos), 2)
+        if pushing_particle_id != -1:
+            new_dist_curr = round(np.linalg.norm(
+                system.part.by_id(pushing_particle_id).pos), 2)
 
-        # as long as pushing outside progresses, no killing system
-        if new_dist_curr > dist_curr:
-            no_improvement_counter = 0
-            dist_curr = new_dist_curr
+            # as long as pushing outside progresses, no killing system
+            if new_dist_curr > dist_curr:
+                no_improvement_counter = 0
+                dist_curr = new_dist_curr
 
-        # Reset forces
-        system.part.by_id(pushing_particle_id).ext_force = [0, 0, 0]
+            # Reset forces
+            system.part.by_id(pushing_particle_id).ext_force = [0, 0, 0]
 
         if push_flag:
             # Find new particle to push outwards, should remain the same as long as it is progressing
             pushing_particle_id = get_particle_closest_to_boundary(
                 particle_positions, axes, margin=0.1
             )
-            position_vector = np.array(
-                system.part.by_id(pushing_particle_id).pos)
+            if pushing_particle_id != -1:
+                position_vector = np.array(
+                    system.part.by_id(pushing_particle_id).pos)
 
-            # apply force
-            # nr is possibly worth messing with
-            system.part.by_id(
-                pushing_particle_id).ext_force = 100 * position_vector
+                # apply force
+                # nr is possibly worth messing with
+                system.part.by_id(
+                    pushing_particle_id).ext_force = 100 * position_vector
 
         # Shell count
         nr_of_part_in_shell = count_particles_in_shell(
@@ -401,7 +406,8 @@ while True:
                 # surface_reset_nth = og_reset_surf
                 push_flag = False
                 kick()
-        system.part.by_id(pushing_particle_id).director = [1, 0, 0]
+        if pushing_particle_id != -1:
+            system.part.by_id(pushing_particle_id).director = [1, 0, 0]
 
         # endregion ######################################################
 
@@ -416,8 +422,10 @@ while True:
             high_score_smallest = smallest
             print("HIGHSCORE: ", smallest)
         # No tracking lack of improvement during thermal kick
-        elif not thermal_kick:
+        elif (not thermal_kick) and not (mean > highscore_mean):
             no_improvement_counter += 1
+        if mean > highscore_mean:
+            highscore_mean = mean
 
         # Detect successful configuration
         if smallest > 1:
@@ -525,7 +533,7 @@ while True:
     # Disabeling thermal kick
     if thermal_kick:
         thermal_kick += 1
-        if thermal_kick == 1000:
+        if thermal_kick == 2000:
             system.thermostat.set_langevin(kT=kT, gamma=gamma, seed=42)
             print(LINE)
             print("thermal kick OFF")
@@ -575,16 +583,15 @@ if save_visualization:
 t_check = time.time() - t0
 filename = "geom.json"
 entry = {
-    "type": "one_go",
-    "pnr": len(system.part.all())-2,
-    "factor": current_factor,
+    "pnr": len(system.part.all()),
+    "factor": smallest_success_factor[-1],
     "k": k,
     "rmsd": rmsd,
     "time": t_check,
     "kT": kT,
     "gamma": gamma,
     "force cap": force_cap,
-    "comment": "epsilon = 20"
+    "no_impr_lim": no_impr_lim,
 }
 save_to_json(filename, entry)
 

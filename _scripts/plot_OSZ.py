@@ -19,8 +19,10 @@ def cell_edges(values):
 
 
 def main():
+    name = sys.argv[1]
+
     data_path = Path(__file__).resolve().parent.parent / \
-        "_data/osz/t_0.01293634362971872_r_0_osz.json"
+        f"_data/osz/{name}.json"
     with data_path.open(encoding="utf-8") as json_file:
         data = json.load(json_file)
 
@@ -63,7 +65,7 @@ def main():
     fig.colorbar(heatmap, ax=ax, label="Score")
     fig.tight_layout()
 
-    output_path = data_path.with_name(f"_osz_heatmap.png")
+    output_path = data_path.with_name(f"_osz_heatmap_{name}.png")
     fig.savefig(output_path, dpi=200)
     print(f"Saved heatmap to {output_path}")
 

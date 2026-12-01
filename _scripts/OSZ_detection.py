@@ -50,10 +50,16 @@ if subprocess:
     ratio = int(sys.argv[1])
     Lambda = float(sys.argv[2])
     KV = float(sys.argv[3])
+    kMC_timestep_ratio = float(sys.argv[4])
+
 else:
-    ratio = 0
+    ratio = 6
     Lambda = 1
-    KV = 6
+    KV = 3
+
+    # Is ratio for tSW and gives time step
+    kMC_timestep_ratio = 0.001
+    # kMC_timestep_ratio = 1
 
 prefactor_dds = mu_0/(4*np.pi)
 
@@ -64,15 +70,12 @@ field_dir = [0, 0, 1]
 # Sets total iteration steps
 frequency = 1e7
 
-# Is ratio for tSW and gives time step
-# kMC_timestep_ratio = 0.001
-kMC_timestep_ratio = 1
 # Simulated steps per value of xi
 step = 11
 
 
-vis = True  # records vtk frames, doesn't eat much time, ~1/10
-# vis = False  # you need to set folder to save to if you change this
+# vis = True  # you need to set folder to save to if you ange this
+vis = False
 
 ###################### --Calculated params-- ######################
 
@@ -184,6 +187,7 @@ for i in range(3+r):
             buffer[(buffer_idx + offset) % buffer_len]
             for offset in range(buffer_len)
         )
+
         for sample_idx in range(len(idxs)):
             if detect_oscillation(
                 v0[sample_idx], v1[sample_idx], v2[sample_idx]
@@ -202,7 +206,6 @@ else:
     count = 0
     i = 0
     for i in tqdm.tqdm(range(100)):
-
         writevtk(
             f"_data/vtk_frames/mag_response/frame{i}.vtk", system, mag=True, easy_axes=True)
 
@@ -232,7 +235,6 @@ else:
         # Oszillation detection
         buffer[buffer_idx] = system.part.all().dip[idxs]
         buffer_idx = (buffer_idx + 1) % buffer_len
-
         if i >= 3:
             v0, v1, v2 = (
                 buffer[(buffer_idx + offset) % buffer_len]
@@ -251,8 +253,8 @@ else:
             break
     # endregion
 
-name = f"t_{time_step}_r_{ratio}_l_{Lambda}_KV_{KV}_"
-
+name = f"t_{kMC_timestep_ratio}_r_{ratio}_l_{Lambda}_KV_{KV}_"
+jsonname = f"t_{kMC_timestep_ratio}_r_{ratio}"
 writevtk(
     f"_data/vtk_frames/osz_end_frames/{name}frame_1.vtk", system, mag=True, easy_axes=True)
 system.integrator.run(1)
@@ -261,7 +263,7 @@ writevtk(
 
 save_to_json(
     Path(__file__).resolve().parent.parent /
-    f"_data/osz/t_{time_step}_r_{ratio}_osz.json",
+    f"_data/osz/{jsonname}.json",
     {"Lambda": Lambda, "KV": KV, "score": score},
 )
 
