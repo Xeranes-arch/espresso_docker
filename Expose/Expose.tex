@@ -34,15 +34,7 @@
 \usepackage{tikz}
 \usetikzlibrary{calc, intersections, patterns, positioning, shapes.misc, fadings, through,decorations.pathreplacing}
 
-\definecolor{reddish}{cmyk}{0.3, 0.9, 0.9, 0.2}
-\definecolor{lightgray}{cmyk}{0,0,0,0.2}
-\colorlet{ColorOne}{reddish}
-\colorlet{ColorTwo}{green}
-\colorlet{ColorThree}{purple!70!blue}
-\colorlet{ColorFour}{blue!50!green}
-%
-
-\renewcommand{\title}{prelim Construction and magnetic response of ellipsoidal raspberry particles} % Titel der Arbeit
+\renewcommand{\title}{Generation of ellipsoidal raspberry geometries and their magnetic dynamics under the thermal Stoner--Wohlfarth model} % Titel der Arbeit
 \newcommand{\akademischegrade}{}            % bereits erlangte akademische Grade!
 \renewcommand{\author}{Florian Christopher Klee}      % Titel Vor Vorname Nachname, Titel Nach
 \newcommand{\matrikelnummer}{12124153}      % Matrikelnummer
@@ -69,7 +61,7 @@ Physics}    % Studienrichtung
 \end{center}
 
 \begin{flushleft}
-    \normalsize  !!! preliminary Title: \\[0.2cm]
+    \normalsize Title: \\[0.2cm]
     \large \textbf{\title} \\[1cm]
 \end{flushleft}
 
@@ -83,28 +75,29 @@ Physics}    % Studienrichtung
 
 \section{Research subject and problem statement}
 
-\subsection{Motivation}
+Colloidal motors refer to systems in which colloidal particles, that is, particles stably dispersed in a carrier medium, are able to travel in a directional manner \cite{Chen2019}. Commonly, in the field of magnetic soft matter, this is achieved via actuation of engineered particles by an external field.\\
+For instance: Drug delivery to blood clots is challenging because fluid flow near a clot is weak. One experimentally demonstrated approach \cite{QueirosCampos2024} uses rod-shaped magnetic colloidal particles actuated by a rotating field to induce local recirculation, which can enhance drug diffusion or mechanically erode the clot. \cite{Cheng2014}
 
-Colloidal motors reffer to systems in which colloidal particles, that is, particles stably dispersed in a carrier medium, are able to travel in a directional manner \cite{Chen2019}.\\
-Treatment of blood clots via thrombolytric drug delivery, has the problem that in the vicinity of a blood clot, there is little flow, by which to efficiently deliver the drug. One proposed method to improve this treatment is to use magnetic coloidal motors achived by a rotating magnetic field to induce a recirculation flow in the vicinity, in order to aid the diffusion of the drug or even mechanically erode the clot \cite{Cheng2014}.
+With the goal in mind, to emulate this result in simulation, the aim of this Thesis project is to create a means by which to flexibly generate rotational ellipsoids with a given number of constituent particles and aspect ratio, as well as to inspect the applicability of the thermal Stoner--Wohlfarth model \cite{Mostarac2025}, which implements N\'eel relaxation of magnetic moments.
 
-\subsection{Studied System}
-
-The system of interest is an experimental setup, that achieves a recirculation flow in a closed fluid channel. Simplified, the system is initially composed of a water based solution inside a channel of width 1 mm in which maghemite nanoparticles ($\sim 20$ nm) and some primary aggregates of them ($\sim 120-140$ nm) are dispersed.\\
-A magnetic field is applied, with a gradient in y direction and a rotating component. The rotating field leads to secondary aggregation into the visible rod shaped structures which spin synchronously with the field, while the field gradient causes the spinning rods to translate towards the back wall and thus produces the visible gradient in their concentration.\\
-The paper goes on to describe how the spinning rods excert a rightward force on the back wall (and adjacent fluid), and therefore experience a net force and translation to the left.\\
-As a result, the fluid in the region with the aggregates, although disturbed by the rotation, shows a net translation to the left and to counteract this flow in a closed channel, a rightward flow emerges in the front region.
-Some named parameters include, field amplitude $ H_0 =  \mathrm{6.4 \, kA m^{-1}},$ field frequency $f = \mathrm{5 \, Hz}$, volume fraction of particles $ \phi_\mathrm{p} =  \mathrm{3.2 \cdot 10^{-3}}$ and the resulting flow has a characteristic speed of $\sim 5-8 \, \mathrm{\mu m s^{-1}}$. \\
-
-The goal of the overarching project is to emulate this result, by the same mechanisms, in simulation. This report focuses on the creation of analogues to the spinning rod structures and their magnetic response.
-
-Magnetic behaviour of geometry under tSW method.
 \section{Research approach}
-raspberr
-\section{Work shedule}
+The ellipsoid geometry will be implemented as a raspberry particle, that is, a rigid constellation of many smaller non-overlapping spheres. The multicore structure allows for rich magnetic interactions and a structured surface which is well suited to accurately capturing hydrodynamics later, while remaining coarse grained enough to be efficient in simulation.
 
-\tikzstyle{descript} = [text = black, align=left, align=left, outer sep=4pt,font = \footnotesize]
-\tikzstyle{activity} =[align=center,outer sep=1pt]
+\newpage
+The generation method for ellipsoidal raspberry configurations will use molecular dynamics simulation with ellipsoidal spatial constraints, the Lennard-Jones potential \cite{LennardJones1931} as well as thermal motion to explore configurations of particles. The aim is to find configurations that are densely packed, have a smooth surface, but contain no overlaps.
+
+It then remains to be checked whether the thermal Stoner--Wohlfarth model, applied to the raspberry, correctly reproduces the expected magnetic behaviours. If so, some analysis of the geometry's hysteresis properties will follow, and possibly trying to recreate the recirculation flow system \cite{QueirosCampos2024} mentioned previously employing the new particle geometries.
+
+
+\section{Work schedule}
+
+\definecolor{timelineblue}{RGB}{0,90,220}
+\definecolor{timelinepurple}{RGB}{95,40,180}
+
+\tikzset{
+    descript/.style={text=black, align=left, outer sep=4pt, font=\footnotesize},
+    description box/.style={descript, draw=black, thin, text width=4cm, inner sep=5pt},
+}
 
 \begin{center}
     \begin{tikzpicture}[very thick, black]
@@ -129,39 +122,32 @@ raspberr
         \coordinate (F) at (14,0); %End
         \coordinate (boxheight) at (0,1);
 
-        %% Filled regions
-        \fill[color=ColorOne!30] (feb) rectangle ($(mar)+(boxheight)$); % Theory
-        \fill[color=ColorTwo!30] (mar) rectangle ($(apr)+(boxheight)$); % solid
-        \shade[left color=ColorTwo!30, right color=ColorThree!30, middle color=ColorThree!30, shading=axis, shading angle = 90] ($(aug)+(-0.1,0)$) rectangle ($(dec)+(boxheight)+(0.1,0)$); % transition
-        %Implementation
-        \fill[color=ColorFour!30] (feb2) rectangle ($(mar2)+(boxheight)$);
+        %% Work period and writing period
+        \shade[left color=red!35, right color=green!35] (feb) rectangle ($(dec)+(boxheight)$);
+        \fill[timelineblue!35] (dec) rectangle ($(feb2)+(boxheight)$);
+        \fill[timelinepurple!35] (feb2) rectangle ($(mar2)+(boxheight)$);
 
-        \fill[color=lightgray] ($(dec)+(0,-1.7)$) rectangle ($(feb2)+(0,-2.5)$) node[black, midway] {write thesis};
+        %% Description boxes at the ends of the gradient
+        \node[description box, fill=red!15, anchor=south west](D1) at ($(feb)+(0,1.7)$) {%
+            Build flexible generation\\
+            method for raspberry\\
+            ellipsoid geometries\\};
 
-        %% Text inside filled regions
-        \draw ($(feb)+(2,0.5)$) node[activity,ColorOne] {theory};
-        \draw ($(mar)+(3,0.5)$) node[activity,ColorThree] {adapt to liquids};
+        \node[description box, fill=green!15, anchor=south east](D2) at ($(dec)+(0,1.7)$)%
+        {Explore behaviour of\\ thermal Stoner--Wohlfarth model};
 
-        % %% Description
-        \node[descript,fill=ColorOne!20,text=black, align=left, anchor=south west,draw=black,thin](D1) at (0,+1.7) {%
-            review theory;\\
-            learn necessary tools;\\
-            apply to simple systems};
-
-        \node[descript,fill=ColorTwo!20,text=black, align=left,draw=black,thin](D2) at ($(feb)+(+2.5,+2.5)$)%
-        {apply scalable \\architecture to solid};
-
-        \node[descript,fill=ColorFour!20,text=black, align=left, anchor=south west,draw=black,thin](D4) at ($(feb2)+(-2.4,2)$)%
-        {prepare defense};
+        \node[description box, fill=timelineblue!15, align=center, text width=2.2cm, anchor=north](D3)
+        at ($(dec)+(-0.5,-1)$) {Write thesis};
+        \node[description box, fill=timelinepurple!15, align=center, text width=2.2cm, anchor=north](D4)
+        at ($(feb2)!0.5!(mar2)+(0.6,-1)$) {Prepare defense};
 
         % %% Events
-        \draw[thick,color=black] ($(dec)+(0,-0)$) -- ($(dec)+(0,-2.5)$); %node [below=0pt,align=center,black] {start writing thesis};
-        \draw[thick,color=black] ($(feb2)+(0,0)$) -- ($(feb2)+(0,-2.5)$); %node [below=0pt,align=center,black] {finish writing};
-        \draw[<-,thick,color=black] ($(mar2)+(0,0.1)$) -- ($(mar2)+(0,1.5)$) node [above=0pt,align=left,black, anchor=south] {defense};
+        \draw[<-,thick,color=black] ($(mar2)+(0,0.1)$) -- ($(mar2)+(0,1.5)$) node [above=0pt,align=left,black, anchor=south] {Defense};
         %% Arrows
-        \path[->,color=ColorOne] ($(feb)+(2,+0.8)$) edge [out=90, in=-90]  ($(D1)+(0,-.8)$);
-        \path[->,color=ColorTwo]($(feb)+(0.5, 0.8)$)  edge [out=80, in=-90]  ($(D2)+(0,-.5)$);
-        \path[->,color=ColorFour]($(feb2)+(0.5, 0.8)$)  edge [out=120, in=-70]  ($(D4)+(-0,-0.5)$);
+        \draw[->,red] ($(mar)+(0.5,1)$) -- (D1.south);
+        \draw[->,green!60!black] ($(nov)+(-0.5,1)$) -- (D2.south);
+        \draw[->,timelineblue] ($(dec)!0.5!(jan)+(-0.2,0)$) -- (D3.north);
+        \draw[->,timelinepurple] ($(feb2)!0.5!(mar2)+(0.3,0)$) -- (D4.north);
 
         %% Time Arrow
         \draw[->] (O) -- (F);

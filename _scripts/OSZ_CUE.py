@@ -9,11 +9,11 @@ filename = Path(__file__).resolve().parent.parent / "osz.json"
 with open(filename, "w") as f:
     json.dump({}, f, indent=4)
 
-ratios = [1, 0]
+ratios = [6, 2]
 lams = np.linspace(1, 5, 10, dtype=float)
 KVs = np.linspace(3, 13, 10, dtype=float)
 
-ts = [1.0, 0.001]
+ts = [0.001]
 for timestep in ts:
     with tqdm.tqdm(total=len(ratios), desc="Ratio", position=0, leave=True) as ratio_bar:
         with tqdm.tqdm(total=len(lams), desc="Lambda", position=1, leave=True) as lambda_bar:
@@ -27,7 +27,7 @@ for timestep in ts:
                             result = subprocess.run(
                                 [
                                     "/home/xeranes/espresso/build/pypresso",
-                                    "/workspace/_scripts/OSZ_detection.py",
+                                    "/workspace/_scripts/OSZ_detection_reconfirm_crit_w.py",
                                     str(ratio), str(lam), str(
                                         KV), str(timestep),
                                 ],
@@ -40,14 +40,14 @@ for timestep in ts:
                                 break
                         lambda_bar.update(1)
                     ratio_bar.update(1)
-    jsonname = f"r_{ratio}_t_{timestep}"
+                    jsonname = f"t_{timestep}_r_{ratio}"
 
-    for ratio in ratios:
-        subprocess.run(
-            [
-                "/home/xeranes/espresso/build/pypresso",
-                "/workspace/_scripts/plot_OSZ.py",
-                str(jsonname)
-            ],
-            check=True,
-        )
+                    for ratio in ratios:
+                        subprocess.run(
+                            [
+                                "/home/xeranes/espresso/build/pypresso",
+                                "/workspace/_scripts/OSZ_plot_working_copy.py",
+                                str(jsonname)
+                            ],
+                            check=True,
+                        )

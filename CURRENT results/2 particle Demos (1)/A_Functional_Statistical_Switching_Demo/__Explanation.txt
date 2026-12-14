@@ -1,0 +1,5 @@
+This shows that there is statistical switching that looks very reasonable.
+
+The animation of the energy landscape is nice. (Note field in 1,0,1 direction)
+It shows, that when one moment points to -z, the other is locked into facing to z.
+When the first switches to z, it frees the second to face away again.

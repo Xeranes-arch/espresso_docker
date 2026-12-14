@@ -1077,9 +1077,17 @@ def animate(fields, track_dps, m, KV, easy_axis, Lambda, xi, apdx=""):
 
 
 def detect_oscillation(v0, v1, v2):
-
-    # Direction reversal 90deg switch
-    if np.dot(v1, v0) < 0 and np.dot(v1, v2) < 0:  # 0.x for higher min angle
+    """    
+        Takes three timesteps of a vector and detects whether it oscillates.
+        If first and last vactor align better than the middle vactor does to either, then we call it an oszillation.
+        ends > 0.95: because ends should align well before even considering oscillation.
+        ends-buffer: because otherwise always detects osc. Bigger buffer disregards too many tiny oszillations.
+    """
+    margin = 1e-6
+    ends = np.dot(v0, v2)
+    mid1 = np.dot(v0, v1)
+    mid2 = np.dot(v1, v2)
+    if ends > 0.95 and ends > mid1+margin and ends > mid2+margin:
         return True
     return False
 

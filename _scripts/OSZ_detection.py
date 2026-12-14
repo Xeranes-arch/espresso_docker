@@ -1,5 +1,8 @@
+# given ratio of ellipsoid, KV, Lambda, checks whether the tSW modell is unstable in that regime
+# after doing precatch of oscillation behaviour, equilllibriating, then takes samples and calculates score 0 stable to 1 unstable in % of particles that do
+
+
 # region: imports ################################################################
-# from functions import *
 from functions import *
 
 import os
@@ -11,7 +14,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 import espressomd
-import espressomd.observables
 import espressomd.propagation
 Propagation = espressomd.propagation.Propagation
 # endregion
@@ -45,46 +47,35 @@ time_scale = np.sqrt(mass_scale*length_scale**2/energy_scale)
 
 # region: Parameters #################################################################
 
-subprocess = True
+subprocess = False
 if subprocess:
     ratio = int(sys.argv[1])
     Lambda = float(sys.argv[2])
     KV = float(sys.argv[3])
     kMC_timestep_ratio = float(sys.argv[4])
-
+    vis = False
 else:
+
     ratio = 6
-    Lambda = 1
+    Lambda = 1.5
     KV = 3
 
-    # Is ratio for tSW and gives time step
     kMC_timestep_ratio = 0.001
-    # kMC_timestep_ratio = 1
+
+    vis = True
 
 prefactor_dds = mu_0/(4*np.pi)
 
 easy_axis = [0, 0, 1]
 
 field_dir = [0, 0, 1]
+static_xi = 0
 
-# Sets total iteration steps
-frequency = 1e7
-
-# Simulated steps per value of xi
-step = 11
-
-
-# vis = True  # you need to set folder to save to if you ange this
-vis = False
 
 ###################### --Calculated params-- ######################
 
 # Time
 time_step = kMC_timestep_ratio * (attempt_time_mat/time_scale)
-loop_time_sim = (1/frequency)/time_scale
-iterations = int(loop_time_sim / (time_step * step))
-# iterations = int(loop_time_sim / (time_step * step) / 4 * 5)
-iterations += 5-iterations % 5 + 1
 
 # Mag
 m = np.sqrt(4*np.pi/mu_0 * Lambda * sigma ** 3 * kT)  # Mag moment
@@ -112,12 +103,17 @@ system.thermostat.set_langevin(
 if ratio == 0:
     poss = fcc_box_points(7, 7, 7)
     pnr = len(poss)
+
+    dds = espressomd.magnetostatics.DipolarDirectSum(
+        prefactor=prefactor_dds, gpu=False, n_replicas=2)
 else:
     # Particle coordinates
     filename = f"_data/coordinates/512.0_ratio_{ratio}.0_1.0.txt"
     poss = np.loadtxt(filename)
     pnr = 512
-# exit()
+
+    dds = espressomd.magnetostatics.DipolarDirectSum(
+        prefactor=prefactor_dds, gpu=False)
 
 # Easy axis Particle - applies to all others
 p1 = system.part.add(pos=[box_l/2, box_l/2, box_l/2],
@@ -147,13 +143,7 @@ for pos in poss:
     p2.propagation = Propagation.TRANS_VS_RELATIVE | Propagation.ROT_VS_INDEPENDENT
 
 # Dipolar Direct Sum
-dds = espressomd.magnetostatics.DipolarDirectSum(
-    prefactor=prefactor_dds, gpu=False)
 system.magnetostatics.solver = dds
-
-# To be observed
-dipm_tot_z = espressomd.observables.MagneticDipoleMoment(
-    ids=system.part.all().id)
 
 if vis:
     os.makedirs(
@@ -164,14 +154,14 @@ if vis:
         if item.is_file():
             item.unlink()
 
-update_xi(system, 0, m, field_dir)
+update_xi(system, static_xi, m, field_dir)
 # endregion
 
 # region: pre catch osz to save compute time
 system.integrator.run(100)
 
 r = 3
-idxs = range(1, pnr)
+idxs = range(1, pnr+1)
 buffer = [np.zeros((len(idxs), 3))]*3
 buffer_len = len(buffer)
 buffer_idx = 0
@@ -231,9 +221,15 @@ else:
     # region: Osz var #####################################################################
     nr_of_osz_caught = 0
     for i in range(20):
+
         system.integrator.run(1)
+        if vis:
+            writevtk(
+                f"_data/vtk_frames/mag_response/frame{i}.vtk", system, mag=True, easy_axes=True)
+
         # Oszillation detection
-        buffer[buffer_idx] = system.part.all().dip[idxs]
+        dip = system.part.all().dip[idxs]
+        buffer[buffer_idx] = dip / m
         buffer_idx = (buffer_idx + 1) % buffer_len
         if i >= 3:
             v0, v1, v2 = (
@@ -246,25 +242,11 @@ else:
                 ):
                     nr_of_osz_caught += 1
             print(f"Detected oszillations: {nr_of_osz_caught}")
-            score = nr_of_osz_caught / ((i - 1) * len(idxs))
+            score = nr_of_osz_caught / ((i - 2) * len(idxs))
         if i > 5 and score >= 0.9:
             print(LINE)
-            print("OSZILLATION")
+            print("OSZILLATES")
             break
     # endregion
-
-name = f"t_{kMC_timestep_ratio}_r_{ratio}_l_{Lambda}_KV_{KV}_"
-jsonname = f"t_{kMC_timestep_ratio}_r_{ratio}"
-writevtk(
-    f"_data/vtk_frames/osz_end_frames/{name}frame_1.vtk", system, mag=True, easy_axes=True)
-system.integrator.run(1)
-writevtk(
-    f"_data/vtk_frames/osz_end_frames/{name}frame_2.vtk", system, mag=True, easy_axes=True)
-
-save_to_json(
-    Path(__file__).resolve().parent.parent /
-    f"_data/osz/{jsonname}.json",
-    {"Lambda": Lambda, "KV": KV, "score": score},
-)
 
 print(score, override=True)

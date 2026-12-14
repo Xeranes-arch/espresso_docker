@@ -3,7 +3,16 @@
 \bibitem{Chen2019}
 X.~Chen, C.~Zhou, and W.~Wang, ``Colloidal motors 101: A beginner's guide to colloidal motor research,'' {\em Chemistry - An Asian Journal}, vol.~14, no.~14, pp.~2388--2405, 2019.
 
+\bibitem{QueirosCampos2024}
+J.~Queiros~Campos, M.~Raboisson-Michel, S.~Schaub, S.~Toe, L.~Boulant, G.~Verger-Dubois, A.~Zubarev, and P.~Kuzhir, ``Field-induced macroscopic flow of a dilute self-assembling magnetic colloid under rotating magnetic fields,'' {\em Journal of Fluid Mechanics}, vol.~981, 2024.
+
 \bibitem{Cheng2014}
 R.~Cheng, W.~Huang, L.~Huang, B.~Yang, L.~Mao, K.~Jin, Q.~ZhuGe, and Y.~Zhao, ``Acceleration of tissue plasminogen activator-mediated thrombolysis by magnetically powered nanomotors,'' {\em ACS Nano}, vol.~8, no.~8, pp.~7746--7754, 2014.
+
+\bibitem{Mostarac2025}
+D.~Mostarac, A.~A. Kuznetsov, S.~Helbig, C.~Abert, P.~A. Sánchez, D.~Suess, and S.~S. Kantorovich, ``Thermal stoner-wohlfarth model for magnetodynamics of single domain nanoparticles: Implementation and validation,'' {\em Physical Review B}, vol.~111, no.~1, p.~014438, 2025.
+
+\bibitem{LennardJones1931}
+J.~E. Lennard-Jones, ``Cohesion,'' {\em Proceedings of the Physical Society}, vol.~43, no.~5, pp.~461--482, 1931.
 
 \end{thebibliography}

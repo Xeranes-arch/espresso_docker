@@ -1,0 +1,2 @@
+I found one more prefactor error.
+The Energies now seem to check out.
