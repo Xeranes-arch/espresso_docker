@@ -47,12 +47,18 @@ time_scale = np.sqrt(mass_scale*length_scale**2/energy_scale)
 
 # region: Parameters #################################################################
 
-subprocess = False
+if len(sys.argv) not in (1, 6):
+    raise SystemExit(
+        "Expected no arguments or: ratio Lambda KV timestep json_path"
+    )
+
+subprocess = len(sys.argv) == 6
 if subprocess:
     ratio = int(sys.argv[1])
     Lambda = float(sys.argv[2])
     KV = float(sys.argv[3])
     kMC_timestep_ratio = float(sys.argv[4])
+    json_path = sys.argv[5]
     vis = False
 else:
 
@@ -189,33 +195,33 @@ if nr_of_osz_caught/pnr/r > 0.9:
     score = nr_of_osz_caught/pnr/r
 else:
     # region: Equilibriation ##############################################################
-    print(LINE)
-    print("Equillibriating...")
+    # print(LINE)
+    # print("Equillibriating...")
 
-    prev = 0
-    count = 0
-    i = 0
-    for i in tqdm.tqdm(range(100)):
-        writevtk(
-            f"_data/vtk_frames/mag_response/frame{i}.vtk", system, mag=True, easy_axes=True)
+    # prev = 0
+    # count = 0
+    # i = 0
+    # for i in tqdm.tqdm(range(100)):
+    #     writevtk(
+    #         f"_data/vtk_frames/mag_response/frame{i}.vtk", system, mag=True, easy_axes=True)
 
-        system.integrator.run(101)
+    #     system.integrator.run(101)
 
-        new = system.analysis.energy()["total"]
-        plt.scatter(i, new, c="blue", marker="+")
+    #     new = system.analysis.energy()["total"]
+    #     plt.scatter(i, new, c="blue", marker="+")
 
-        if abs(prev - new) <= abs(prev/1000):
-            count += 1
-            if count > 10:
-                print(LINE)
-                print("EQUIL")
-                break
-        else:
-            count = 0
-        prev = new
+    #     if abs(prev - new) <= abs(prev/1000):
+    #         count += 1
+    #         if count > 10:
+    #             print(LINE)
+    #             print("EQUIL")
+    #             break
+    #     else:
+    #         count = 0
+    #     prev = new
 
-    plt.savefig("equil.png")
-    plt.clf()
+    # plt.savefig("equil.png")
+    # plt.clf()
     # endregion
 
     # region: Osz var #####################################################################
@@ -248,5 +254,12 @@ else:
             print("OSZILLATES")
             break
     # endregion
+
+if subprocess:
+    json_path.parent.mkdir(parents=True, exist_ok=True)
+    save_to_json(
+        json_path,
+        {"Lambda": Lambda, "KV": KV, "score": score},
+    )
 
 print(score, override=True)

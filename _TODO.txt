@@ -1,20 +1,24 @@
+Expose #
 
-
-new criterion does not function? check against vtk.
-
-reduce time step factor ANOTHER 10^3
-gain definition or move barrier? No!
-
-release rot
-
-try under strong field -> possibly valid for slow rotations
 
 Start writing
-Sofia is very blaise about the expose
+Sofia is very blaise about it all
 
+-------------------
 
-ellipsoid geometry generation, 
-with mathmatical steps in between where every particle with overlap moves away from the other by x?
-after every failed config, many times over, stay inside. If it works really well -> In general after reaching like 0.99?
+redo all osz detection graphs for 
+t = 1, 1e-3, 1e-6, 1e-9
+r = 2, 6
 
-other initialization, randomly over the surface? to avoid the long ellipsoid filling issue. Push out still needed?
+try under strong field -> possibly valid for slow rotations, 
+because of promotion of two wells
+
+-------------------
+ellipsoid geometry generation:
+with mathmatical steps in between where every particle
+with overlap moves away from the other by x?
+after every failed config, many times over, stay inside. 
+If it works really well -> In general after reaching like 0.99?
+
+other initialization, randomly over the surface? to avoid the
+long ellipsoid filling issue. Push out even still needed?
